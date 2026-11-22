@@ -56,7 +56,7 @@ class SiakadFlowTest extends TestCase
 
         // 4. Kelas
         $this->kelas = Kelas::create([
-            'nama_kelas' => 'X MIPA 1',
+            'nama_kelas' => 'Kelas X-1',
             'tingkat' => 'X',
             'tahun_ajaran' => '2026/2027',
             'wali_kelas_id' => $this->guruA->id,
@@ -71,7 +71,7 @@ class SiakadFlowTest extends TestCase
             'kelompok' => 'umum',
         ]);
 
-        // 6. Pengampu A (Guru A teaches Matematika in X MIPA 1)
+        // 6. Pengampu A (Guru A teaches Matematika in Kelas X-1)
         $this->pengampuA = Pengampu::create([
             'guru_id' => $this->guruA->id,
             'kelas_id' => $this->kelas->id,
@@ -98,17 +98,17 @@ class SiakadFlowTest extends TestCase
     {
         // 1. Admin accesses kelas management
         $response = $this->actingAs($this->admin)->get('/admin/siakad/kelas');
-        $response->assertStatus(200)->assertSee('X MIPA 1');
+        $response->assertStatus(200)->assertSee('Kelas X-1');
 
         // 2. Admin creates a new class
         $this->actingAs($this->admin)->post('/admin/siakad/kelas', [
-            'nama_kelas' => 'X MIPA 2',
+            'nama_kelas' => 'Kelas X-2',
             'tingkat' => 'X',
             'tahun_ajaran' => '2026/2027',
             'kapasitas' => 36,
         ])->assertSessionHas('success');
 
-        $this->assertDatabaseHas('kelas', ['nama_kelas' => 'X MIPA 2']);
+        $this->assertDatabaseHas('kelas', ['nama_kelas' => 'Kelas X-2']);
 
         // 3. Admin plots unassigned student to class
         $siswaBaru = Siswa::create([
@@ -166,7 +166,7 @@ class SiakadFlowTest extends TestCase
         $response = $this->actingAs($this->userGuruA)->get('/guru/dashboard');
         $response->assertStatus(200)
             ->assertSee('Matematika Wajib')
-            ->assertSee('X MIPA 1');
+            ->assertSee('Kelas X-1');
 
         // 2. Guru A opens grade sheet
         $responseSheet = $this->actingAs($this->userGuruA)->get("/guru/nilai/{$this->pengampuA->id}");
@@ -229,7 +229,7 @@ class SiakadFlowTest extends TestCase
         // 1. Student views class
         $responseKelas = $this->actingAs($this->userSiswa)->get('/siakad/siswa/kelas');
         $responseKelas->assertStatus(200)
-            ->assertSee('X MIPA 1')
+            ->assertSee('Kelas X-1')
             ->assertSee('Drs. Ahmad Fauzi')
             ->assertSee('Budi Santoso');
 
@@ -239,5 +239,100 @@ class SiakadFlowTest extends TestCase
             ->assertSee('Matematika Wajib')
             ->assertSee('85.5')
             ->assertSee('Tuntas');
+    }
+
+    public function test_admin_can_view_walikelas_index(): void
+    {
+        $response = $this->actingAs($this->admin)->get('/admin/siakad/wali-kelas');
+        $response->assertStatus(200)
+            ->assertSee('Penugasan Wali Kelas')
+            ->assertSee('Kelas X-1')
+            ->assertSee('Drs. Ahmad Fauzi');
+    }
+
+    public function test_admin_can_assign_walikelas(): void
+    {
+        $kelasBaru = Kelas::create([
+            'nama_kelas' => 'Kelas X-2',
+            'tingkat' => 'X',
+            'tahun_ajaran' => '2026/2027',
+            'wali_kelas_id' => null,
+            'kapasitas' => 36,
+        ]);
+
+        $response = $this->actingAs($this->admin)->post('/admin/siakad/wali-kelas', [
+            'kelas_id' => $kelasBaru->id,
+            'wali_kelas_id' => $this->guruB->id,
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertEquals($this->guruB->id, $kelasBaru->fresh()->wali_kelas_id);
+    }
+
+    public function test_admin_cannot_assign_same_teacher_to_multiple_classes_in_same_year(): void
+    {
+        // Guru A is already wali kelas for Kelas X-1 in setUp
+        $kelasBaru = Kelas::create([
+            'nama_kelas' => 'Kelas X-3',
+            'tingkat' => 'X',
+            'tahun_ajaran' => '2026/2027',
+            'wali_kelas_id' => null,
+            'kapasitas' => 36,
+        ]);
+
+        $response = $this->actingAs($this->admin)->post('/admin/siakad/wali-kelas', [
+            'kelas_id' => $kelasBaru->id,
+            'wali_kelas_id' => $this->guruA->id,
+        ]);
+
+        $response->assertSessionHas('error');
+        $this->assertNull($kelasBaru->fresh()->wali_kelas_id);
+    }
+
+    public function test_admin_can_update_walikelas(): void
+    {
+        $response = $this->actingAs($this->admin)->put("/admin/siakad/wali-kelas/{$this->kelas->id}", [
+            'wali_kelas_id' => $this->guruB->id,
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertEquals($this->guruB->id, $this->kelas->fresh()->wali_kelas_id);
+    }
+
+    public function test_admin_can_remove_walikelas(): void
+    {
+        $this->assertNotNull($this->kelas->wali_kelas_id);
+
+        $response = $this->actingAs($this->admin)->delete("/admin/siakad/wali-kelas/{$this->kelas->id}");
+        $response->assertSessionHas('success');
+        $this->assertNull($this->kelas->fresh()->wali_kelas_id);
+    }
+
+    public function test_admin_can_update_and_delete_kelas(): void
+    {
+        $kelas = Kelas::create([
+            'nama_kelas' => 'Kelas X-4',
+            'tingkat' => 'X',
+            'tahun_ajaran' => '2026/2027',
+            'wali_kelas_id' => null,
+            'kapasitas' => 32,
+        ]);
+
+        // Update
+        $responseUpdate = $this->actingAs($this->admin)->put("/admin/siakad/kelas/{$kelas->id}", [
+            'nama_kelas' => 'Kelas X-4 Unggulan',
+            'tingkat' => 'X',
+            'tahun_ajaran' => '2026/2027',
+            'wali_kelas_id' => null,
+            'kapasitas' => 35,
+        ]);
+        $responseUpdate->assertSessionHas('success');
+        $this->assertEquals('Kelas X-4 Unggulan', $kelas->fresh()->nama_kelas);
+        $this->assertEquals(35, $kelas->fresh()->kapasitas);
+
+        // Delete
+        $responseDelete = $this->actingAs($this->admin)->delete("/admin/siakad/kelas/{$kelas->id}");
+        $responseDelete->assertSessionHas('success');
+        $this->assertDatabaseMissing('kelas', ['id' => $kelas->id]);
     }
 }

@@ -77,4 +77,15 @@ class SyncLogController extends Controller
 
         return back()->with('error', 'Gagal menyinkronkan ulang: ' . $result['message']);
     }
+
+    /**
+     * Menghapus satu rekaman audit log sinkronisasi.
+     */
+    public function destroy(SyncLog $log): RedirectResponse
+    {
+        $nama = $log->pendaftar?->nama_lengkap ?? "ID #{$log->pendaftar_id}";
+        $log->delete();
+
+        return back()->with('success', "Catatan audit log sinkronisasi untuk {$nama} berhasil dihapus.");
+    }
 }

@@ -146,8 +146,9 @@
 ### Milestone 6: Modul SIAKAD (Akademik Terbatas)
 *Tujuan: Mengelola pembagian kelas siswa lulus, penugasan guru, dan input nilai.*
 
-- [x] **Task 6.1: Manajemen Kelas & Penempatan Siswa (Admin)**
-  - CRUD master data Kelas (Tingkat X, nama rombel, tahun ajaran).
+- [x] **Task 6.1: Manajemen Kelas, Wali Kelas & Penempatan Siswa (Admin)**
+  - CRUD master data Kelas (Tingkat X/XI/XII, nama rombel, tahun ajaran, update & delete).
+  - CRUD Penugasan Wali Kelas (`/admin/siakad/wali-kelas`) dengan pencegahan konflik alokasi ganda dan statistik penugasan.
   - Fitur penempatan siswa yang sudah tersinkron ke dalam kelas (ploting rombel).
 - [x] **Task 6.2: Manajemen Guru & Penugasan Mengajar (Admin)**
   - CRUD master data Guru & Mata Pelajaran.

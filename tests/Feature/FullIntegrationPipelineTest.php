@@ -197,15 +197,15 @@ class FullIntegrationPipelineTest extends TestCase
         // =========================================================================
         // 5.1 Admin Membuat Rombel Kelas X-1
         $this->actingAs($admin)->post('/admin/siakad/kelas', [
-            'nama_kelas' => 'X MIPA 1',
+            'nama_kelas' => 'Kelas X-1',
             'tingkat' => 'X',
             'tahun_ajaran' => '2026/2027',
             'kapasitas' => 36,
             'wali_kelas_id' => $guruA->id,
         ])->assertSessionHas('success');
-        $kelasX1 = Kelas::where('nama_kelas', 'X MIPA 1')->first();
+        $kelasX1 = Kelas::where('nama_kelas', 'Kelas X-1')->first();
 
-        // 5.2 Admin Memploting Aditya ke Kelas X MIPA 1
+        // 5.2 Admin Memploting Aditya ke Kelas X-1
         $this->actingAs($admin)->post("/admin/siakad/siswa/{$siswa->id}/ploting", [
             'kelas_id' => $kelasX1->id,
         ])->assertSessionHas('success');
@@ -222,7 +222,7 @@ class FullIntegrationPipelineTest extends TestCase
         ])->assertSessionHas('success');
         $mapelMat = MataPelajaran::where('kode_mapel', 'MAT-WAJIB-X')->first();
 
-        // 5.4 Admin Menugaskan Guru A Mengampu Matematika di X MIPA 1
+        // 5.4 Admin Menugaskan Guru A Mengampu Matematika di Kelas X-1
         $this->actingAs($admin)->post('/admin/siakad/pengampu', [
             'guru_id' => $guruA->id,
             'kelas_id' => $kelasX1->id,
@@ -243,7 +243,7 @@ class FullIntegrationPipelineTest extends TestCase
         // 6.1 Guru A login SSO dan melihat tugas mengajarnya
         $responseGuruDash = $this->actingAs($userGuruA)->get('/guru/dashboard');
         $responseGuruDash->assertStatus(200)
-            ->assertSee('X MIPA 1')
+            ->assertSee('Kelas X-1')
             ->assertSee('Matematika Wajib X');
 
         // 6.2 Guru A membuka lembar penilaian dan menginput nilai Aditya
@@ -289,7 +289,7 @@ class FullIntegrationPipelineTest extends TestCase
         // 7.1 Aditya login via SSO dan melihat halaman Kelas Saya di SIAKAD
         $responseKelasSaya = $this->actingAs($userAditya)->get('/siakad/siswa/kelas');
         $responseKelasSaya->assertStatus(200)
-            ->assertSee('X MIPA 1')
+            ->assertSee('Kelas X-1')
             ->assertSee('Bambang Sudarmono')
             ->assertSee('Aditya Pratama');
 

@@ -49,6 +49,7 @@ Route::prefix('admin')
         Route::get('/sync', [SyncLogController::class, 'index'])->name('sync.index');
         Route::post('/sync/batch', [SyncLogController::class, 'batchSync'])->name('sync.batch');
         Route::post('/sync/{log}/retry', [SyncLogController::class, 'retry'])->name('sync.retry');
+        Route::delete('/sync/{log}', [SyncLogController::class, 'destroy'])->name('sync.destroy');
 
         // SIAKAD Admin
         Route::prefix('siakad')->name('siakad.')->group(function () {
@@ -63,7 +64,15 @@ Route::prefix('admin')
             // 2. Kelas
             Route::get('/kelas', [AdminSiakadController::class, 'kelasIndex'])->name('kelas.index');
             Route::post('/kelas', [AdminSiakadController::class, 'simpanKelas'])->name('kelas.simpan');
+            Route::put('/kelas/{kelas}', [AdminSiakadController::class, 'simpanKelas'])->name('kelas.update');
+            Route::delete('/kelas/{kelas}', [AdminSiakadController::class, 'hapusKelas'])->name('kelas.hapus');
             Route::post('/kelas/{kelas}/ploting', [AdminSiakadController::class, 'plotingMassal'])->name('kelas.ploting');
+
+            // 2b. Wali Kelas (CRUD Penugasan Wali Kelas)
+            Route::get('/wali-kelas', [AdminSiakadController::class, 'waliKelasIndex'])->name('walikelas.index');
+            Route::post('/wali-kelas', [AdminSiakadController::class, 'simpanWaliKelas'])->name('walikelas.simpan');
+            Route::put('/wali-kelas/{kelas}', [AdminSiakadController::class, 'updateWaliKelas'])->name('walikelas.update');
+            Route::delete('/wali-kelas/{kelas}', [AdminSiakadController::class, 'hapusWaliKelas'])->name('walikelas.hapus');
 
             // 3. Guru
             Route::get('/guru', [AdminSiakadController::class, 'guruIndex'])->name('guru.index');

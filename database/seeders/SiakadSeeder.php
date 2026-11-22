@@ -61,9 +61,9 @@ class SiakadSeeder extends Seeder
             ]
         );
 
-        // 2. Data Kelas / Rombel
+        // 2. Data Kelas / Rombel (Kurikulum Merdeka Tingkat X: Kelas X-1, X-2, X-3)
         $kelas1 = Kelas::updateOrCreate(
-            ['nama_kelas' => 'Kelas X MIPA 1', 'tahun_ajaran' => '2026/2027'],
+            ['nama_kelas' => 'Kelas X-1', 'tahun_ajaran' => '2026/2027'],
             [
                 'tingkat' => 'X',
                 'wali_kelas_id' => $guru1->id,
@@ -72,7 +72,7 @@ class SiakadSeeder extends Seeder
         );
 
         $kelas2 = Kelas::updateOrCreate(
-            ['nama_kelas' => 'Kelas X MIPA 2', 'tahun_ajaran' => '2026/2027'],
+            ['nama_kelas' => 'Kelas X-2', 'tahun_ajaran' => '2026/2027'],
             [
                 'tingkat' => 'X',
                 'wali_kelas_id' => $guru2->id,
@@ -81,7 +81,7 @@ class SiakadSeeder extends Seeder
         );
 
         $kelas3 = Kelas::updateOrCreate(
-            ['nama_kelas' => 'Kelas X IPS 1', 'tahun_ajaran' => '2026/2027'],
+            ['nama_kelas' => 'Kelas X-3', 'tahun_ajaran' => '2026/2027'],
             [
                 'tingkat' => 'X',
                 'wali_kelas_id' => $guru3->id,

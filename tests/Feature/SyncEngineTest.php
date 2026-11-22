@@ -261,4 +261,76 @@ class SyncEngineTest extends TestCase
         $retryResponse = $this->actingAs($admin)->post("/admin/sync/{$log->id}/retry");
         $retryResponse->assertSessionHas('success');
     }
+
+    public function test_admin_can_delete_sync_log(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status_aktif' => true]);
+        $user = User::factory()->create(['role' => 'calon_siswa']);
+
+        $pendaftar = Pendaftar::create([
+            'user_id' => $user->id,
+            'periode_id' => $this->periode->id,
+            'no_pendaftaran' => 'PPDB-2026-0007',
+            'nisn' => '0077889900',
+            'nama_lengkap' => 'Siswa Log Hapus',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Lampung',
+            'tanggal_lahir' => '2010-01-01',
+            'agama' => 'Islam',
+            'asal_sekolah' => 'SMPN 1 TB',
+            'alamat' => 'Jl. Lintas',
+            'no_hp' => '081288776655',
+            'status_pendaftaran' => 'lulus',
+        ]);
+
+        $log = SyncLog::create([
+            'pendaftar_id' => $pendaftar->id,
+            'siswa_id' => null,
+            'user_id' => $admin->id,
+            'waktu_sinkron' => now(),
+            'status' => 'BERHASIL',
+            'detail_payload' => ['nama' => 'Siswa Log Hapus'],
+        ]);
+
+        $this->assertDatabaseHas('sync_log', ['id' => $log->id]);
+
+        $response = $this->actingAs($admin)->delete("/admin/sync/{$log->id}");
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('sync_log', ['id' => $log->id]);
+    }
+
+    public function test_sync_does_not_create_duplicate_sync_logs(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status_aktif' => true]);
+        $user = User::factory()->create(['role' => 'calon_siswa']);
+
+        $pendaftar = Pendaftar::create([
+            'user_id' => $user->id,
+            'periode_id' => $this->periode->id,
+            'no_pendaftaran' => 'PPDB-2026-0008',
+            'nisn' => '0088990011',
+            'nama_lengkap' => 'Siswa No Duplikasi',
+            'jenis_kelamin' => 'L',
+            'tempat_lahir' => 'Lampung',
+            'tanggal_lahir' => '2010-01-01',
+            'agama' => 'Islam',
+            'asal_sekolah' => 'SMPN 1 TB',
+            'alamat' => 'Jl. Merdeka',
+            'no_hp' => '081277665544',
+            'status_pendaftaran' => 'terverifikasi',
+        ]);
+
+        // Simulasikan penetapan status DITERIMA oleh Admin
+        $this->actingAs($admin)->post("/admin/ppdb/seleksi/{$pendaftar->id}", [
+            'status' => 'DITERIMA',
+            'catatan' => 'Lolos verifikasi',
+        ]);
+
+        // Panggil syncBatch untuk pendaftar yang sama
+        $this->actingAs($admin)->post('/admin/sync/batch');
+
+        // Pastikan hanya ada 1 baris SyncLog untuk pendaftar ini
+        $this->assertEquals(1, SyncLog::where('pendaftar_id', $pendaftar->id)->count());
+    }
 }

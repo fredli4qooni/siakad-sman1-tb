@@ -8,6 +8,7 @@ use App\Http\Requests\Siakad\KelasRequest;
 use App\Http\Requests\Siakad\MapelRequest;
 use App\Http\Requests\Siakad\PengampuRequest;
 use App\Http\Requests\Siakad\SiswaRequest;
+use App\Http\Requests\Siakad\WaliKelasRequest;
 use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\MataPelajaran;
@@ -53,6 +54,126 @@ class AdminSiakadController extends Controller
         }
 
         return back()->with('success', $msg);
+    }
+
+    public function hapusKelas(Kelas $kelas): RedirectResponse
+    {
+        $nama = $kelas->nama_kelas;
+
+        DB::transaction(function () use ($kelas) {
+            // Lepas siswa dari kelas ini jika ada
+            $kelas->siswa()->update(['kelas_id' => null]);
+            // Hapus alokasi pengampu terkait kelas ini
+            $kelas->pengampu()->delete();
+            $kelas->delete();
+        });
+
+        return back()->with('success', "Rombel kelas {$nama} berhasil dihapus.");
+    }
+
+    /**
+     * 1b. Manajemen Penugasan Wali Kelas (CRUD)
+     */
+    public function waliKelasIndex(Request $request): View
+    {
+        $query = Kelas::with(['waliKelas', 'siswa'])
+            ->withCount('siswa');
+
+        if ($request->filled('keyword')) {
+            $keyword = trim($request->input('keyword'));
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama_kelas', 'like', "%{$keyword}%")
+                    ->orWhere('tahun_ajaran', 'like', "%{$keyword}%")
+                    ->orWhereHas('waliKelas', fn ($g) => $g->where('nama_lengkap', 'like', "%{$keyword}%")
+                        ->orWhere('nip', 'like', "%{$keyword}%"));
+            });
+        }
+
+        if ($request->filled('tingkat') && $request->input('tingkat') !== 'semua') {
+            $query->where('tingkat', $request->input('tingkat'));
+        }
+
+        if ($request->filled('status') && $request->input('status') !== 'semua') {
+            if ($request->input('status') === 'sudah_ada') {
+                $query->whereNotNull('wali_kelas_id');
+            } elseif ($request->input('status') === 'belum_ada') {
+                $query->whereNull('wali_kelas_id');
+            }
+        }
+
+        $kelasList = $query->orderBy('tingkat')
+            ->orderBy('nama_kelas')
+            ->paginate(15)
+            ->withQueryString();
+
+        $totalKelas = Kelas::count();
+        $kelasAdaWali = Kelas::whereNotNull('wali_kelas_id')->count();
+        $kelasBelumWali = Kelas::whereNull('wali_kelas_id')->count();
+        $totalGuru = Guru::count();
+
+        $daftarGuru = Guru::orderBy('nama_lengkap')->get();
+        $daftarKelas = Kelas::orderBy('tingkat')->orderBy('nama_kelas')->get();
+
+        return view('admin.siakad.walikelas', compact(
+            'kelasList',
+            'totalKelas',
+            'kelasAdaWali',
+            'kelasBelumWali',
+            'totalGuru',
+            'daftarGuru',
+            'daftarKelas'
+        ));
+    }
+
+    public function simpanWaliKelas(WaliKelasRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+        $kelas = Kelas::findOrFail($validated['kelas_id']);
+        $guru = Guru::findOrFail($validated['wali_kelas_id']);
+
+        // Cek konflik: apakah guru sudah menjadi wali kelas di rombel lain pada tahun ajaran yang sama
+        $conflict = Kelas::where('wali_kelas_id', $guru->id)
+            ->where('id', '!=', $kelas->id)
+            ->where('tahun_ajaran', $kelas->tahun_ajaran)
+            ->first();
+
+        if ($conflict) {
+            return back()->with('error', "Guru {$guru->nama_lengkap} sudah ditugaskan sebagai wali kelas di rombel {$conflict->nama_kelas} ({$conflict->tahun_ajaran}). Satu guru idealnya hanya mengampu 1 rombel.");
+        }
+
+        $kelas->update(['wali_kelas_id' => $guru->id]);
+
+        return back()->with('success', "Guru {$guru->nama_lengkap} berhasil ditetapkan sebagai wali kelas {$kelas->nama_kelas}.");
+    }
+
+    public function updateWaliKelas(WaliKelasRequest $request, Kelas $kelas): RedirectResponse
+    {
+        $validated = $request->validated();
+        $guru = Guru::findOrFail($validated['wali_kelas_id']);
+
+        // Cek konflik penugasan
+        $conflict = Kelas::where('wali_kelas_id', $guru->id)
+            ->where('id', '!=', $kelas->id)
+            ->where('tahun_ajaran', $kelas->tahun_ajaran)
+            ->first();
+
+        if ($conflict) {
+            return back()->with('error', "Guru {$guru->nama_lengkap} sudah ditugaskan sebagai wali kelas di rombel {$conflict->nama_kelas} ({$conflict->tahun_ajaran}).");
+        }
+
+        $kelas->update(['wali_kelas_id' => $guru->id]);
+
+        return back()->with('success', "Wali kelas untuk rombel {$kelas->nama_kelas} berhasil diperbarui menjadi {$guru->nama_lengkap}.");
+    }
+
+    public function hapusWaliKelas(Kelas $kelas): RedirectResponse
+    {
+        $namaGuru = $kelas->waliKelas?->nama_lengkap ?? 'Guru';
+        $namaKelas = $kelas->nama_kelas;
+
+        $kelas->update(['wali_kelas_id' => null]);
+
+        return back()->with('success', "Penugasan {$namaGuru} sebagai wali kelas {$namaKelas} berhasil dilepas.");
     }
 
     /**

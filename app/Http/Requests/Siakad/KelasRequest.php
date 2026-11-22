@@ -25,7 +25,7 @@ class KelasRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nama_kelas.required' => 'Nama rombongan belajar wajib diisi (contoh: X-A atau X MIPA 1).',
+            'nama_kelas.required' => 'Nama rombongan belajar wajib diisi (contoh: Kelas X-1 atau X-2).',
             'tingkat.required' => 'Tingkat kelas wajib dipilih.',
             'tahun_ajaran.required' => 'Tahun ajaran wajib diisi.',
             'kapasitas.required' => 'Kapasitas maksimal siswa per kelas wajib diisi.',

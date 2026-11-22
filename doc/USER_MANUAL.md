@@ -112,11 +112,19 @@ Sistem ini menggunakan arsitektur **Single Sign-On (SSO)** berbasis **OpenID Con
 ### 3.6 Mengelola Kelas & Ploting Rombongan Belajar
 1. Masuk ke menu **Modul SIAKAD $\to$ Manajemen Kelas** (`/admin/siakad/kelas`).
 2. Tambahkan kelas baru: Isi Nama Kelas (mis. `X MIPA 1`), Tingkat (`X`), Tahun Ajaran, Kapasitas (mis. `36`), dan pilih Wali Kelas dari daftar guru.
-3. Masuk ke menu **Modul SIAKAD $\to$ Data Siswa** (`/admin/siakad/siswa`).
-4. **Ploting Individu:** Pilih rombel kelas pada dropdown di baris siswa lalu klik **"Simpan"**.
-5. **Ploting Massal:** Pilih kelas tujuan pada kotak *Ploting Massal*, sistem akan otomatis menempatkan siswa-siswa yang belum memiliki kelas ke rombel tersebut hingga batas kuota kelas terpenuhi.
+3. Untuk mengubah atau menghapus rombel kelas, klik tombol **"Edit"** atau **"Hapus"** pada baris rombel di tabel kelas.
+4. Masuk ke menu **Modul SIAKAD $\to$ Data Siswa** (`/admin/siakad/siswa`).
+5. **Ploting Individu:** Pilih rombel kelas pada dropdown di baris siswa lalu klik **"Simpan"**.
+6. **Ploting Massal:** Pilih kelas tujuan pada kotak *Ploting Massal*, sistem akan otomatis menempatkan siswa-siswa yang belum memiliki kelas ke rombel tersebut hingga batas kuota kelas terpenuhi.
 
-### 3.7 Mengelola Guru, Mata Pelajaran & Penugasan Mengajar
+### 3.7 Mengelola Penugasan Wali Kelas
+1. Masuk ke menu **Modul SIAKAD $\to$ Wali Kelas** (`/admin/siakad/wali-kelas`).
+2. Tinjau statistik penugasan (Total Rombel, Kelas Memiliki Wali, Belum Memiliki Wali, Total Guru).
+3. **Penetapan Wali Kelas Baru:** Pilih Rombongan Belajar dan Guru Wali Kelas pada formulir bagian atas lalu klik **"Tetapkan Wali Kelas"**. Sistem otomatis memvalidasi agar 1 guru tidak merangkap mengampu rombel lain di tahun ajaran yang sama.
+4. **Ganti Wali Kelas:** Klik tombol **"Ganti"** pada baris kelas untuk memilih guru pengganti melalui modal dialog.
+5. **Lepas Penugasan:** Klik tombol **"Lepas"** untuk membatalkan penugasan wali kelas pada rombel tertentu.
+
+### 3.8 Mengelola Guru, Mata Pelajaran & Penugasan Mengajar
 1. **Data Guru:** Masuk ke menu `/admin/siakad/guru` untuk menambahkan NIP, Nama Lengkap, Gelar, No. HP, dan menautkannya ke akun login pengguna.
 2. **Mata Pelajaran:** Masuk ke menu `/admin/siakad/mapel` untuk mengatur Kode Mapel, Nama Mapel, KKM (mis. `75`), dan Kelompok Mapel (Umum/Peminatan).
 3. **Penugasan Mengajar:** Masuk ke menu `/admin/siakad/pengampu` untuk mengalokasikan Guru Pengampu pada Rombel Kelas dan Mata Pelajaran yang ditentukan.

@@ -127,16 +127,26 @@
                                     @endif
                                 </td>
                                 <td class="py-3 px-3 text-right">
-                                    @if($log->status === 'GAGAL')
-                                        <form action="{{ route('admin.sync.retry', $log->id) }}" method="POST" class="inline">
+                                    <div class="flex items-center justify-end gap-2.5">
+                                        @if($log->status === 'GAGAL')
+                                            <form action="{{ route('admin.sync.retry', $log->id) }}" method="POST" class="inline">
+                                                @csrf
+                                                <button type="submit" class="text-xs text-[#0E6026] font-semibold hover:underline">
+                                                    Coba Ulang
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="text-[11px] text-[#545B52]">Tersinkron</span>
+                                        @endif
+
+                                        <form action="{{ route('admin.sync.destroy', $log->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus rekaman log sinkronisasi ini?')">
                                             @csrf
-                                            <button type="submit" class="text-xs text-[#0E6026] font-semibold hover:underline">
-                                                Coba Ulang
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs text-[#C81210] hover:underline" title="Hapus Log">
+                                                Hapus
                                             </button>
                                         </form>
-                                    @else
-                                        <span class="text-[11px] text-[#545B52]">Tersinkron</span>
-                                    @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty

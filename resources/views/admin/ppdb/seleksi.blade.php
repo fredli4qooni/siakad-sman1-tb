@@ -24,8 +24,7 @@
                     <label class="block text-[13px] font-medium text-[#1C2620] mb-1.5">Status Seleksi</label>
                     <select name="status_seleksi" class="w-full rounded-lg border border-[#C9CDC3] px-3.5 py-2 text-sm text-[#1C2620] bg-white focus:outline-none focus:border-[#039834]">
                         <option value="semua">Semua Keputusan</option>
-                        <option value="LULUS" {{ request('status_seleksi') === 'LULUS' ? 'selected' : '' }}>Lulus</option>
-                        <option value="TIDAK_LULUS" {{ request('status_seleksi') === 'TIDAK_LULUS' ? 'selected' : '' }}>Tidak Lulus</option>
+                        <option value="LULUS" {{ request('status_seleksi') === 'LULUS' ? 'selected' : '' }}>Diterima / Lulus</option>
                         <option value="MENUNGGU" {{ request('status_seleksi') === 'MENUNGGU' ? 'selected' : '' }}>Menunggu Sidang</option>
                     </select>
                 </div>
@@ -171,45 +170,26 @@
                         class="w-full rounded-lg border border-[#C9CDC3] px-3.5 py-2 text-sm text-[#1C2620] bg-white focus:outline-none focus:border-[#039834]"
                         required
                     >
-                        <option value="DITERIMA">DITERIMA (Siswa Baru Resmi)</option>
-                        <option value="TIDAK_LULUS">TIDAK DITERIMA (Ditolak)</option>
-                        <option value="MENUNGGU">MENUNGGU (Dalam Proses Sidang)</option>
+                        <option value="DITERIMA">DITERIMA (Siswa Baru Resmi SMAN 1 TB)</option>
+                        <option value="MENUNGGU">MENUNGGU (Dalam Proses Sidang Panitia)</option>
                     </select>
                 </div>
 
-                <!-- Bagian Alasan / Catatan Penolakan -->
+                <!-- Bagian Catatan / Pesan Pengumuman Penerimaan -->
                 <div id="modal-catatan-container" class="space-y-2">
                     <label class="block text-[13px] font-medium text-[#1C2620]" id="modal-catatan-label">
-                        Alasan Penolakan / Catatan Panitia
+                        Catatan Penerimaan / Pesan untuk Siswa
                     </label>
-
-                    <div id="quick-reasons-box" class="space-y-1.5">
-                        <span class="text-[11px] text-[#545B52] block">Pilih template alasan cepat (klik untuk mengisi):</span>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button type="button" onclick="setQuickReason('Berkas fisik asli tidak sesuai atau tidak lengkap saat verifikasi faktual di sekolah.')" class="px-2 py-1 bg-[#F3F5F2] hover:bg-[#E1E4DE] rounded text-[11px] text-[#1C2620] transition-colors border border-[#E1E4DE]">
-                                Berkas fisik tidak lengkap / tidak sesuai
-                            </button>
-                            <button type="button" onclick="setQuickReason('Tidak hadir pada jadwal validasi berkas fisik yang telah ditentukan di sekolah.')" class="px-2 py-1 bg-[#F3F5F2] hover:bg-[#E1E4DE] rounded text-[11px] text-[#1C2620] transition-colors border border-[#E1E4DE]">
-                                Tidak hadir jadwal validasi fisik
-                            </button>
-                            <button type="button" onclick="setQuickReason('Kuota daya tampung penerimaan murid baru untuk tahun ajaran ini telah terpenuhi.')" class="px-2 py-1 bg-[#F3F5F2] hover:bg-[#E1E4DE] rounded text-[11px] text-[#1C2620] transition-colors border border-[#E1E4DE]">
-                                Kuota daya tampung terpenuhi
-                            </button>
-                            <button type="button" onclick="setQuickReason('Nilai rapor / hasil verifikasi akademik belum memenuhi ambang batas seleksi.')" class="px-2 py-1 bg-[#F3F5F2] hover:bg-[#E1E4DE] rounded text-[11px] text-[#1C2620] transition-colors border border-[#E1E4DE]">
-                                Nilai belum memenuhi kriteria
-                            </button>
-                        </div>
-                    </div>
 
                     <textarea
                         name="catatan"
                         id="modal-catatan-textarea"
                         rows="3"
                         class="w-full rounded-lg border border-[#C9CDC3] px-3.5 py-2 text-xs text-[#1C2620] placeholder-[#9FA29E] focus:outline-none focus:border-[#039834] focus:ring-1 focus:ring-[#039834]"
-                        placeholder="Tulis alasan penolakan secara jelas agar calon siswa mengetahui alasannya..."
+                        placeholder="Tulis instruksi atau pesan penerimaan untuk calon siswa..."
                     ></textarea>
                     <p class="text-[11px] text-[#545B52]" id="modal-catatan-hint">
-                        Catatan ini akan langsung ditampilkan kepada calon siswa di halaman dasbor dan pengumuman.
+                        Catatan ini akan langsung ditampilkan kepada calon siswa di halaman dasbor dan pengumuman resmi.
                     </p>
                 </div>
 
@@ -222,7 +202,7 @@
                         Batal
                     </button>
                     <x-button type="submit" variant="primary" class="text-xs">
-                        Simpan Keputusan & Alasan
+                        Simpan Keputusan Penerimaan
                     </x-button>
                 </div>
             </form>
@@ -242,7 +222,7 @@
             studentName.innerText = namaSiswa;
             studentNo.innerText = noPendaftaran;
 
-            const currentStatus = (status === 'LULUS' || status === 'DITERIMA') ? 'DITERIMA' : (status === 'TIDAK_LULUS' ? 'TIDAK_LULUS' : 'MENUNGGU');
+            const currentStatus = (status === 'LULUS' || status === 'DITERIMA') ? 'DITERIMA' : 'MENUNGGU';
             statusSelect.value = currentStatus;
             textarea.value = catatan || '';
 
@@ -255,39 +235,25 @@
             modal.classList.add('hidden');
         }
 
-        function setQuickReason(reason) {
-            const textarea = document.getElementById('modal-catatan-textarea');
-            textarea.value = reason;
-            textarea.focus();
-        }
-
         function handleStatusChange(status) {
             const label = document.getElementById('modal-catatan-label');
-            const quickBox = document.getElementById('quick-reasons-box');
             const textarea = document.getElementById('modal-catatan-textarea');
             const hint = document.getElementById('modal-catatan-hint');
 
-            if (status === 'TIDAK_LULUS') {
-                label.innerHTML = '<span class="text-[#C81210] font-bold">Alasan Penolakan untuk Calon Siswa:</span>';
-                quickBox.classList.remove('hidden');
-                textarea.placeholder = "Jelaskan alasan mengapa calon siswa belum dapat diterima...";
-                hint.innerText = "Alasan ini akan tampil di dasbor calon siswa agar mereka memahami mengapa tidak lolos.";
-                if (!textarea.value || textarea.value.includes('Selamat!') || textarea.value.includes('Penetapan')) {
-                    textarea.value = 'Berkas fisik asli tidak sesuai atau tidak lengkap saat verifikasi faktual di sekolah.';
-                }
-            } else if (status === 'DITERIMA') {
-                label.innerHTML = '<span class="text-[#0E6026] font-bold">Catatan Penerimaan Siswa (Opsional):</span>';
-                quickBox.classList.add('hidden');
+            if (status === 'DITERIMA' || status === 'LULUS') {
+                label.innerHTML = '<span class="text-[#0E6026] font-bold">Catatan Penerimaan Siswa (Diterima):</span>';
                 textarea.placeholder = "Catatan atau instruksi tambahan untuk siswa baru...";
                 hint.innerText = "Catatan ini akan tampil di dasbor pendaftaran ulang siswa yang diterima.";
-                if (!textarea.value || textarea.value.includes('tidak') || textarea.value.includes('Penetapan')) {
+                if (!textarea.value || textarea.value.includes('Menunggu') || textarea.value.includes('tidak')) {
                     textarea.value = 'Selamat! Anda resmi diterima sebagai siswa baru SMAN 1 Terbanggi Besar.';
                 }
             } else {
                 label.innerText = 'Catatan Status (Opsional):';
-                quickBox.classList.add('hidden');
                 textarea.placeholder = "Catatan internal atau keterangan status...";
                 hint.innerText = "Catatan ini disimpan dalam sistem.";
+                if (!textarea.value || textarea.value.includes('Selamat!')) {
+                    textarea.value = 'Menunggu proses verifikasi dan penetapan panitia.';
+                }
             }
         }
     </script>
