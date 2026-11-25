@@ -129,6 +129,14 @@ Sistem ini menggunakan arsitektur **Single Sign-On (SSO)** berbasis **OpenID Con
 2. **Mata Pelajaran:** Masuk ke menu `/admin/siakad/mapel` untuk mengatur Kode Mapel, Nama Mapel, KKM (mis. `75`), dan Kelompok Mapel (Umum/Peminatan).
 3. **Penugasan Mengajar:** Masuk ke menu `/admin/siakad/pengampu` untuk mengalokasikan Guru Pengampu pada Rombel Kelas dan Mata Pelajaran yang ditentukan.
 
+### 3.9 Mengelola Presensi Harian & Rekapitulasi Kehadiran Siswa
+1. Masuk ke menu **Modul SIAKAD $\to$ Presensi Siswa** (`/admin/siakad/absensi`).
+2. Pilih **Rombongan Belajar (Kelas)** dan **Tanggal Presensi**.
+3. Tinjau statistik ringkas (Total Siswa, Sudah Presensi, Hadir, Sakit, Izin, Alpa).
+4. Gunakan tombol **"Tandai Semua Hadir"** untuk mengisi status hadir secara cepat, lalu ubah status siswa yang sakit/izin/alpa beserta catatan keterangan.
+5. Klik **"Simpan Presensi"** untuk menyimpan lembar kehadiran kelas.
+6. **Laporan Bulanan:** Klik tombol **"Rekapitulasi Bulanan"** (`/admin/siakad/absensi/rekap`), pilih bulan dan tahun untuk melihat persentase kehadiran seluruh siswa dan cetak rekap via tombol **"Cetak Rekap"**.
+
 ---
 
 ## 4. Panduan Pengguna: Guru Mata Pelajaran (Pengampu)
@@ -160,7 +168,39 @@ Sistem ini menggunakan arsitektur **Single Sign-On (SSO)** berbasis **OpenID Con
 - Bapak/Ibu Guru **hanya berhak** menginput dan mengedit nilai untuk rombongan belajar yang sah ditugaskan kepada Anda.
 - Segala upaya untuk mengubah nilai kelas milik guru lain akan secara otomatis ditolak oleh sistem dengan pesan **HTTP 403 Forbidden**.
 
+### 4.5 Pencatatan & Verifikasi Presensi Kehadiran Siswa oleh Guru / Wali Kelas
+1. Masuk ke menu **"Presensi Siswa"** (`/guru/absensi`).
+2. Pilih kelas binaan atau rombel yang diajar, lalu pilih tanggal kegiatan belajar mengajar.
+3. **Pemeriksaan Presensi Mandiri Siswa (Anti-Bohong):**
+   - Siswa yang melakukan presensi mandiri akan ditandai dengan badge: `Menunggu Verifikasi Guru`.
+   - Guru memeriksa keberadaan fisik siswa di ruang kelas.
+   - **Jika siswa terbukti TIDAK ADA di kelas:** Guru cukup mengklik tombol **"× Tidak Ada di Kelas (Tandai Alpa)"**. Sistem otomatis memilih status ALPA dan mengisi keterangan pembatalan.
+4. Klik tombol **"Simpan Presensi"**.
+   - Siswa yang hadir fisik akan berstatus **"Terverifikasi Fisik di Kelas"**.
+   - Siswa yang titip absen/berbohong otomatis berstatus **"Dibatalkan Guru (Tidak Ada di Kelas)"** dan tercatat ALPA, yang secara transparan langsung diketahui oleh orang tua murid di dashboard monitoring.
+
 ---
 
-## 5. Keluar dari Sistem (Single Logout / SLO)
-Untuk mengakhiri sesi secara aman, klik tombol **"Keluar SSO"** pada bilah navigasi atas. Sistem akan menutup sesi Anda pada Identity Provider sekaligus memutus akses Relying Party di modul PPDB dan SIAKAD secara menyeluruh.
+## 5. Panduan Pengguna: Orang Tua / Wali Murid (Monitoring Presensi & Nilai)
+
+Sistem menyediakan portal pemantauan mandiri yang dapat diakses oleh Bapak/Ibu Orang Tua atau Wali Murid tanpa perlu membuat akun baru:
+
+### 5.1 Verifikasi Akses Data Monitoring
+1. Buka peramban dan akses alamat: `http://localhost:8000/monitoring` (atau klik tombol **"Monitoring Orang Tua"** pada menu navigasi utama).
+2. Masukkan dua data identitas:
+   - **NISN Ananda:** 10 digit Nomor Induk Siswa Nasional ananda yang diterima di SMAN 1 Terbanggi Besar.
+   - **Nomor HP / WhatsApp Orang Tua:** Nomor telepon yang telah dicantumkan saat pengisian formulir pendaftaran SPMB.
+3. Klik tombol **"Akses Data Monitoring Siswa"**. Sistem akan memverifikasi kecocokan data untuk melindungi privasi siswa.
+
+### 5.2 Memantau Kehadiran & Nilai di Dashboard Orang Tua
+Setelah verifikasi berhasil, halaman dashboard monitoring (`/monitoring/dashboard`) akan menampilkan:
+1. **Identitas Siswa & Wali Kelas:** Nama lengkap ananda, NIS, NISN, rombel kelas, serta nama Wali Kelas lengkap dengan tombol kontak langsung via WhatsApp.
+2. **Statistik Kehadiran Kumulatif:** Persentase kehadiran (target ideal $\ge 85\%$), total hari sekolah efektif, jumlah hari hadir, sakit, izin, dan alpa.
+3. **Riwayat Kehadiran Harian:** Rincian kehadiran tanggal per tanggal, jam masuk, status kehadiran, dan catatan/keterangan dari sekolah.
+4. **Perkembangan Nilai Rapor Akademik:** Rincian penilaian mata pelajaran (KKM, Nilai Akhir, status Tuntas/Remidial, dan rata-rata nilai).
+5. **Keluar:** Klik tombol **"Keluar dari Monitoring"** untuk mengakhiri sesi pemantauan secara aman.
+
+---
+
+## 6. Keluar dari Sistem (Single Logout / SLO)
+Untuk mengakhiri sesi secara aman pada portal Admin, Guru, maupun Siswa, klik tombol **"Keluar"** pada bilah navigasi atau sidebar. Sistem akan menutup sesi Anda pada Identity Provider sekaligus memutus akses Relying Party di seluruh modul secara menyeluruh.

@@ -118,6 +118,34 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Card Banner Monitoring Orang Tua -->
+            <div class="mt-8 p-6 sm:p-8 rounded-2xl border border-[#0E6026]/20 bg-gradient-to-r from-[#E7F4EA]/70 via-white to-[#F3F5F2] shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-[#0E6026] text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0E6026] text-white mb-2">
+                            Layanan Orang Tua / Wali
+                        </div>
+                        <h4 class="text-lg font-bold text-[#1C2620]">Portal Monitoring Kehadiran & Akademik Siswa</h4>
+                        <p class="text-sm text-[#545B52] mt-1 max-w-2xl leading-relaxed">
+                            Bapak/Ibu Orang Tua atau Wali Murid dapat memantau presensi harian, persentase kehadiran, riwayat catatan wali kelas, dan nilai akademik ananda secara transparan dan real-time tanpa perlu akun tambahan (cukup masukkan NISN dan No. HP terdaftar).
+                        </p>
+                    </div>
+                </div>
+                <div class="flex-shrink-0 w-full md:w-auto">
+                    <a href="{{ route('monitoring.ortu') }}" class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0E6026] text-white font-semibold text-sm hover:bg-[#0A4C1E] transition-all shadow-sm">
+                        <span>Pantau Kehadiran Anak</span>
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </a>
+                </div>
         </div>
     </div>
 

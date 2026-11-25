@@ -22,6 +22,7 @@
 | **M7** | Automated Testing & Black Box Validation | `[x]` | 100% |
 | **M8** | UI Polish, Panduan Operator & UAT Package | `[x]` | 100% |
 | **M9** | Revisi Flow: Daftar Ulang, Validasi Berkas Fisik & Dashboard Siswa SIAKAD | `[x]` | 100% |
+| **M10** | Fitur Presensi Siswa & Portal Monitoring Kehadiran oleh Orang Tua/Wali | `[x]` | 100% |
 
 ---
 
@@ -213,3 +214,32 @@
   - Feature test untuk penjadwalan fisik admin dan tampilan di sisi siswa.
   - Feature test untuk penetapan `DITERIMA`, eksekusi sinkronisasi SIAKAD, dan akses dashboard data siswa.
   - Seluruh 30 test PHPUnit lulus 100% (192 assertions).
+
+---
+
+### Milestone 10: Fitur Presensi Siswa & Portal Monitoring Kehadiran oleh Orang Tua/Wali
+*Tujuan: Menyediakan pencatatan presensi siswa harian per rombongan belajar, presensi mandiri oleh siswa, rekapitulasi bulanan, serta portal pemantauan mandiri yang transparan untuk orang tua/wali murid tanpa memerlukan registrasi akun tambahan.*
+
+- [x] **Task 10.1: Skema Database & Model Presensi**
+  - Tabel `presensi` (`siswa_id`, `kelas_id`, `tanggal`, `status: HADIR/SAKIT/IZIN/ALPA`, `waktu_masuk`, `keterangan`, `metode: admin/guru/mandiri`, `dicatat_oleh`, indeks unik `[siswa_id, tanggal]`).
+  - Model `Presensi` dengan relasi ke `Siswa`, `Kelas`, `User` (pencatat), dan atribut status badge.
+  - Penambahan relasi `presensi()` pada model `Siswa` dan `Kelas`.
+- [x] **Task 10.2: Service Presensi & Logika Bisnis**
+  - `PresensiService`:
+    - `simpanPresensiKelas()`: Batch upsert presensi per kelas dan tanggal.
+    - `presensiMandiriSiswa()`: Presensi mandiri siswa dengan pencegahan duplikasi di hari yang sama.
+    - `hitungStatistikSiswa()`: Perhitungan akumulasi kehadiran, sakit, izin, alpa, dan % kehadiran.
+    - `hitungStatistikKelas()`: Statistik harian per rombongan belajar.
+    - `cariDataMonitoringOrangTua()`: Verifikasi NISN siswa dan No. HP Orang Tua terdaftar.
+- [x] **Task 10.3: Antarmuka Presensi Admin & Rekapitulasi Bulanan**
+  - Lembar presensi harian per kelas (`/admin/siakad/absensi`) dengan tombol "Tandai Semua Hadir", input keterangan, dan statistik kehadiran harian.
+  - Laporan rekapitulasi presensi bulanan (`/admin/siakad/absensi/rekap`) dengan persentase kehadiran per siswa dan fitur cetak rekap (`window.print()`).
+- [x] **Task 10.4: Presensi Guru & Presensi Mandiri Siswa**
+  - Lembar presensi guru / wali kelas (`/guru/absensi`).
+  - Halaman presensi siswa (`/siakad/siswa/absensi`) dengan tombol presensi mandiri hari ini dan riwayat lengkap catatan kehadiran.
+- [x] **Task 10.5: Portal Monitoring Khusus Orang Tua / Wali**
+  - Form verifikasi publik (`/monitoring`) menggunakan NISN siswa dan No. HP Orang Tua terdaftar.
+  - Dasbor monitoring orang tua (`/monitoring/dashboard`) menampilkan profil siswa, kontak wali kelas (WhatsApp direct link), statistik kehadiran, riwayat presensi harian, dan ringkasan nilai rapor akademik.
+- [x] **Task 10.6: Pengujian Otomatis & Verifikasi Menyeluruh**
+  - Penulisan test suite `tests/Feature/AbsensiMonitoringTest.php` mencakup 5 skenario utama (Admin batch presensi, Rekap bulanan, Guru presensi, Siswa mandiri check-in, dan Verifikasi & Dashboard Orang Tua).
+  - Seluruh 74 feature test di proyek lulus 100% (413 assertions).

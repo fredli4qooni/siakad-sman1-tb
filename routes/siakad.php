@@ -6,9 +6,20 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Ppdb\AdminPpdbController;
 use App\Http\Controllers\Siakad\AdminSiakadController;
 use App\Http\Controllers\Siakad\GuruNilaiController;
+use App\Http\Controllers\Siakad\GuruPresensiController;
+use App\Http\Controllers\Siakad\MonitoringOrangTuaController;
+use App\Http\Controllers\Siakad\PresensiController;
 use App\Http\Controllers\Siakad\SiswaPortalController;
 use App\Http\Controllers\Siakad\SyncLogController;
 use Illuminate\Support\Facades\Route;
+
+// Monitoring Presensi & Akademik oleh Orang Tua / Wali (Publik / Verifikasi NISN + No HP)
+Route::prefix('monitoring')->name('monitoring.ortu')->group(function () {
+    Route::get('/', [MonitoringOrangTuaController::class, 'index']);
+    Route::post('/verifikasi', [MonitoringOrangTuaController::class, 'verifikasi'])->name('.verifikasi');
+    Route::get('/dashboard', [MonitoringOrangTuaController::class, 'dashboard'])->name('.dashboard');
+    Route::post('/keluar', [MonitoringOrangTuaController::class, 'keluar'])->name('.keluar');
+});
 
 // Login Mandiri SIAKAD (Siswa Aktif, Guru, Admin)
 Route::get('/siakad/login', [AuthController::class, 'showSiakadLoginForm'])->name('siakad.login');
@@ -86,6 +97,11 @@ Route::prefix('admin')
             Route::get('/pengampu', [AdminSiakadController::class, 'pengampuIndex'])->name('pengampu.index');
             Route::post('/pengampu', [AdminSiakadController::class, 'simpanPengampu'])->name('pengampu.simpan');
             Route::delete('/pengampu/{pengampu}', [AdminSiakadController::class, 'hapusPengampu'])->name('pengampu.hapus');
+
+            // 6. Presensi Siswa
+            Route::get('/absensi', [PresensiController::class, 'index'])->name('absensi.index');
+            Route::post('/absensi', [PresensiController::class, 'simpan'])->name('absensi.simpan');
+            Route::get('/absensi/rekap', [PresensiController::class, 'rekap'])->name('absensi.rekap');
         });
 
         // Manajemen Pengguna & Akun Admin (Khusus Admin)
@@ -110,6 +126,10 @@ Route::prefix('guru')
         Route::get('/nilai', [GuruNilaiController::class, 'dashboard'])->name('nilai.index');
         Route::get('/nilai/{pengampu}', [GuruNilaiController::class, 'inputNilai'])->name('nilai.input');
         Route::post('/nilai/{pengampu}', [GuruNilaiController::class, 'simpanNilai'])->name('nilai.simpan');
+
+        // Presensi Siswa oleh Guru / Wali Kelas
+        Route::get('/absensi', [GuruPresensiController::class, 'index'])->name('absensi.index');
+        Route::post('/absensi', [GuruPresensiController::class, 'simpan'])->name('absensi.simpan');
     });
 
 // Rute Portal Siswa SIAKAD (Dilindungi Role: siswa, admin)
@@ -120,4 +140,8 @@ Route::prefix('siakad/siswa')
         Route::get('/dashboard', [SiswaPortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/kelas', [SiswaPortalController::class, 'kelas'])->name('kelas');
         Route::get('/nilai', [SiswaPortalController::class, 'nilai'])->name('nilai');
+
+        // Presensi Siswa Mandiri & Riwayat
+        Route::get('/absensi', [SiswaPortalController::class, 'absensi'])->name('absensi');
+        Route::post('/absensi/mandiri', [SiswaPortalController::class, 'presensiMandiri'])->name('absensi.mandiri');
     });

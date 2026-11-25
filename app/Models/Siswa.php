@@ -52,4 +52,19 @@ class Siswa extends Model
     {
         return $this->hasOne(SyncLog::class, 'siswa_id');
     }
+
+    public function presensi(): HasMany
+    {
+        return $this->hasMany(Presensi::class, 'siswa_id');
+    }
+
+    public function pendaftar(): BelongsTo
+    {
+        return $this->belongsTo(Pendaftar::class, 'user_id', 'user_id');
+    }
+
+    public function getOrangTuaAttribute(): ?OrangTua
+    {
+        return $this->pendaftar?->orangTua;
+    }
 }

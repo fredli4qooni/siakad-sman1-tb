@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Siakad;
 
 use App\Http\Controllers\Controller;
 use App\Models\Nilai;
+use App\Models\Presensi;
 use App\Models\Siswa;
+use App\Services\PresensiService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -73,5 +76,61 @@ class SiswaPortalController extends Controller
         $tertinggi = $daftarNilai->whereNotNull('nilai_akhir')->max('nilai_akhir');
 
         return view('siakad.siswa.nilai', compact('siswa', 'daftarNilai', 'rataRata', 'tertinggi'));
+    }
+
+    /**
+     * Tampilan Riwayat & Status Presensi Siswa Sendiri.
+     */
+    public function absensi(Request $request, PresensiService $presensiService): View|RedirectResponse
+    {
+        $user = Auth::user();
+        $siswa = $user->siswa;
+
+        if (!$siswa) {
+            return redirect()->route('pendaftar.dashboard')
+                ->with('error', 'Akun Anda belum terdaftar sebagai siswa aktif di SIAKAD.');
+        }
+
+        $siswa->load(['kelas.waliKelas']);
+
+        $tanggalHariIni = now()->toDateString();
+        $presensiHariIni = Presensi::where('siswa_id', $siswa->id)
+            ->whereDate('tanggal', $tanggalHariIni)
+            ->first();
+
+        $statistik = $presensiService->hitungStatistikSiswa($siswa->id);
+
+        $riwayatPresensi = Presensi::where('siswa_id', $siswa->id)
+            ->orderByDesc('tanggal')
+            ->paginate(15);
+
+        return view('siakad.siswa.absensi', compact(
+            'siswa',
+            'presensiHariIni',
+            'statistik',
+            'riwayatPresensi'
+        ));
+    }
+
+    /**
+     * Presensi Masuk Mandiri oleh Siswa Hari Ini.
+     */
+    public function presensiMandiri(Request $request, PresensiService $presensiService): RedirectResponse
+    {
+        $user = Auth::user();
+        $siswa = $user->siswa;
+
+        if (!$siswa) {
+            return redirect()->route('pendaftar.dashboard')
+                ->with('error', 'Akun Anda belum terdaftar sebagai siswa aktif di SIAKAD.');
+        }
+
+        $result = $presensiService->presensiMandiriSiswa($siswa, 'HADIR');
+
+        if ($result['already']) {
+            return back()->with('info', $result['message']);
+        }
+
+        return back()->with('success', $result['message']);
     }
 }

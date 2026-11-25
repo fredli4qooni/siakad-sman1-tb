@@ -42,6 +42,18 @@ class Nilai extends Model
         return $this->belongsTo(Pengampu::class, 'pengampu_id');
     }
 
+    public function mataPelajaran(): \Illuminate\Database\Eloquent\Relations\HasOneThrough
+    {
+        return $this->hasOneThrough(
+            MataPelajaran::class,
+            Pengampu::class,
+            'id',
+            'id',
+            'pengampu_id',
+            'mapel_id'
+        );
+    }
+
     /**
      * Hitung nilai akhir otomatis: Tugas 30%, UTS 30%, UAS 40% (atau bobot standar).
      */
