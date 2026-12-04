@@ -125,7 +125,7 @@ Sistem ini menggunakan arsitektur **Single Sign-On (SSO)** berbasis **OpenID Con
 5. **Lepas Penugasan:** Klik tombol **"Lepas"** untuk membatalkan penugasan wali kelas pada rombel tertentu.
 
 ### 3.8 Mengelola Guru, Mata Pelajaran & Penugasan Mengajar
-1. **Data Guru:** Masuk ke menu `/admin/siakad/guru` untuk menambahkan NIP, Nama Lengkap, Gelar, No. HP, dan menautkannya ke akun login pengguna.
+1. **Data Guru:** Masuk ke menu `/admin/siakad/guru` untuk menambahkan, mengubah (edit), mereset kata sandi, atau menghapus data guru beserta akun login SSO-nya (`role = guru`). Guru dapat login melalui `/siakad/login` menggunakan Email atau NIP (kata sandi awal default: `password` jika dikosongkan).
 2. **Mata Pelajaran:** Masuk ke menu `/admin/siakad/mapel` untuk mengatur Kode Mapel, Nama Mapel, KKM (mis. `75`), dan Kelompok Mapel (Umum/Peminatan).
 3. **Penugasan Mengajar:** Masuk ke menu `/admin/siakad/pengampu` untuk mengalokasikan Guru Pengampu pada Rombel Kelas dan Mata Pelajaran yang ditentukan.
 

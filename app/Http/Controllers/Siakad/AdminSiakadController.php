@@ -393,7 +393,7 @@ class AdminSiakadController extends Controller
      */
     public function guruIndex(): View
     {
-        $guruList = Guru::with(['user', 'pengampu.mataPelajaran'])
+        $guruList = Guru::with(['user', 'pengampu.mataPelajaran', 'kelasWali'])
             ->withCount('pengampu')
             ->orderBy('nama_lengkap')
             ->get();
@@ -404,9 +404,13 @@ class AdminSiakadController extends Controller
     public function simpanGuru(GuruRequest $request, ?Guru $guru = null): RedirectResponse
     {
         $validated = $request->validated();
+        $isUpdate = $guru && $guru->exists;
+        $passwordBaru = !empty($validated['password']) ? $validated['password'] : 'password';
 
-        DB::transaction(function () use ($validated, $guru) {
-            if ($guru && $guru->exists) {
+        DB::transaction(function () use ($validated, $guru, $isUpdate, $passwordBaru) {
+            $namaTampil = $validated['nama_lengkap'] . (!empty($validated['gelar']) ? ', ' . $validated['gelar'] : '');
+
+            if ($isUpdate) {
                 $guru->update([
                     'nama_lengkap' => $validated['nama_lengkap'],
                     'gelar' => $validated['gelar'] ?? null,
@@ -415,17 +419,30 @@ class AdminSiakadController extends Controller
                 ]);
 
                 if ($guru->user) {
-                    $guru->user->update([
-                        'nama' => $validated['nama_lengkap'] . ($validated['gelar'] ? ', ' . $validated['gelar'] : ''),
+                    $userData = [
+                        'nama' => $namaTampil,
                         'email' => $validated['email'],
+                    ];
+                    if (!empty($validated['password'])) {
+                        $userData['password'] = Hash::make($validated['password']);
+                    }
+                    $guru->user->update($userData);
+                } else {
+                    $user = User::create([
+                        'nama' => $namaTampil,
+                        'email' => $validated['email'],
+                        'password' => Hash::make($passwordBaru),
+                        'role' => 'guru',
+                        'status_aktif' => true,
                     ]);
+                    $guru->update(['user_id' => $user->id]);
                 }
             } else {
                 // Buat User SSO Guru
                 $user = User::create([
-                    'nama' => $validated['nama_lengkap'] . ($validated['gelar'] ? ', ' . $validated['gelar'] : ''),
+                    'nama' => $namaTampil,
                     'email' => $validated['email'],
-                    'password' => Hash::make('password'), // password default
+                    'password' => Hash::make($passwordBaru),
                     'role' => 'guru',
                     'status_aktif' => true,
                 ]);
@@ -440,7 +457,57 @@ class AdminSiakadController extends Controller
             }
         });
 
-        return back()->with('success', 'Data guru dan akun SSO berhasil disimpan.');
+        if ($isUpdate) {
+            return back()->with('success', "Data guru {$validated['nama_lengkap']} dan akun SSO berhasil diperbarui.");
+        }
+
+        return back()->with('success', "Data guru {$validated['nama_lengkap']} berhasil ditambahkan. Akun login SIAKAD aktif (Email: {$validated['email']} / NIP: {$validated['nip']}, Password: {$passwordBaru}).");
+    }
+
+    /**
+     * Reset kata sandi akun SSO guru.
+     */
+    public function resetPasswordGuru(Request $request, Guru $guru): RedirectResponse
+    {
+        $request->validate([
+            'password' => ['required', 'string', 'min:6'],
+        ], [
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal 6 karakter.',
+        ]);
+
+        if ($guru->user) {
+            $guru->user->update([
+                'password' => Hash::make($request->input('password')),
+            ]);
+
+            return back()->with('success', "Kata sandi akun SSO guru {$guru->nama_lengkap} berhasil direset.");
+        }
+
+        return back()->with('error', 'Akun SSO untuk guru ini tidak ditemukan.');
+    }
+
+    /**
+     * Hapus data guru beserta akun SSO terkait.
+     */
+    public function hapusGuru(Guru $guru): RedirectResponse
+    {
+        $namaGuru = $guru->nama_lengkap;
+
+        DB::transaction(function () use ($guru) {
+            $user = $guru->user;
+
+            // Lepas penugasan wali kelas jika ada
+            Kelas::where('wali_kelas_id', $guru->id)->update(['wali_kelas_id' => null]);
+
+            $guru->delete();
+
+            if ($user && $user->role === 'guru') {
+                $user->delete();
+            }
+        });
+
+        return back()->with('success', "Data guru {$namaGuru} beserta akun SSO terkait berhasil dihapus.");
     }
 
     /**

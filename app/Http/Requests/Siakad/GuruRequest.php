@@ -33,6 +33,7 @@ class GuruRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($userId),
             ],
             'no_hp' => ['nullable', 'string', 'max:20'],
+            'password' => ['nullable', 'string', 'min:6'],
         ];
     }
 
@@ -44,6 +45,7 @@ class GuruRequest extends FormRequest
             'nip.unique' => 'NIP ini telah terdaftar dalam sistem.',
             'email.required' => 'Alamat email aktif guru wajib diisi.',
             'email.unique' => 'Alamat email ini telah terdaftar.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
         ];
     }
 }

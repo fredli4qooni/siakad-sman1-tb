@@ -1,4 +1,4 @@
-<x-layouts.pendaftar title="Nilai Akademik" heading="Rapor & Nilai Akademik">
+<x-layouts.siakad title="Rapor & Nilai Akademik" heading="Rapor & Nilai Akademik">
     <div class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#E1E4DE]">
             <div>
@@ -110,4 +110,4 @@
             </div>
         </x-card>
     </div>
-</x-layouts.pendaftar>
+</x-layouts.siakad>

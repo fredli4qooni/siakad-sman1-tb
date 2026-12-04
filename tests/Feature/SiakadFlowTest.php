@@ -335,4 +335,66 @@ class SiakadFlowTest extends TestCase
         $responseDelete->assertSessionHas('success');
         $this->assertDatabaseMissing('kelas', ['id' => $kelas->id]);
     }
+
+    public function test_siswa_nilai_page_uses_siakad_layout_not_spmb(): void
+    {
+        $response = $this->actingAs($this->userSiswa)->get(route('siakad.siswa.nilai'));
+
+        $response->assertStatus(200);
+        // Pastikan menggunakan sidebar Portal SIAKAD, bukan Portal SPMB
+        $response->assertSee('Data Induk Siswa');
+        $response->assertSee('Presensi Kehadiran');
+        $response->assertSee('Rapor &amp; Nilai', false);
+        $response->assertDontSee('Formulir Pendaftaran');
+    }
+
+    public function test_admin_can_crud_guru_and_reset_password(): void
+    {
+        // 1. Create Guru baru dengan password kustom
+        $createResponse = $this->actingAs($this->admin)->post(route('admin.siakad.guru.simpan'), [
+            'nama_lengkap' => 'Dewi Sartika',
+            'gelar' => 'S.Pd.',
+            'nip' => '199001012015012005',
+            'email' => 'dewi.sartika@sman1tb.sch.id',
+            'no_hp' => '081234560000',
+            'password' => 'rahasia123',
+        ]);
+
+        $createResponse->assertSessionHas('success');
+        $guru = Guru::where('nip', '199001012015012005')->first();
+        $this->assertNotNull($guru);
+        $this->assertNotNull($guru->user);
+        $this->assertEquals('guru', $guru->user->role);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('rahasia123', $guru->user->password));
+
+        // 2. Update Guru & Email akun SSO
+        $updateResponse = $this->actingAs($this->admin)->put(route('admin.siakad.guru.update', $guru->id), [
+            'nama_lengkap' => 'Dewi Sartika Putri',
+            'gelar' => 'M.Pd.',
+            'nip' => '199001012015012005',
+            'email' => 'dewi.putri@sman1tb.sch.id',
+            'no_hp' => '081234569999',
+        ]);
+
+        $updateResponse->assertSessionHas('success');
+        $guru->refresh();
+        $this->assertEquals('Dewi Sartika Putri', $guru->nama_lengkap);
+        $this->assertEquals('dewi.putri@sman1tb.sch.id', $guru->user->email);
+
+        // 3. Reset Password Guru
+        $resetResponse = $this->actingAs($this->admin)->post(route('admin.siakad.guru.reset_password', $guru->id), [
+            'password' => 'sandibaru456',
+        ]);
+
+        $resetResponse->assertSessionHas('success');
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('sandibaru456', $guru->user->fresh()->password));
+
+        // 4. Delete Guru beserta akun SSO
+        $userId = $guru->user_id;
+        $deleteResponse = $this->actingAs($this->admin)->delete(route('admin.siakad.guru.hapus', $guru->id));
+
+        $deleteResponse->assertSessionHas('success');
+        $this->assertDatabaseMissing('guru', ['id' => $guru->id]);
+        $this->assertDatabaseMissing('users', ['id' => $userId]);
+    }
 }

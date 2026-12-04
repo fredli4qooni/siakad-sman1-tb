@@ -88,6 +88,9 @@ Route::prefix('admin')
             // 3. Guru
             Route::get('/guru', [AdminSiakadController::class, 'guruIndex'])->name('guru.index');
             Route::post('/guru', [AdminSiakadController::class, 'simpanGuru'])->name('guru.simpan');
+            Route::put('/guru/{guru}', [AdminSiakadController::class, 'simpanGuru'])->name('guru.update');
+            Route::delete('/guru/{guru}', [AdminSiakadController::class, 'hapusGuru'])->name('guru.hapus');
+            Route::post('/guru/{guru}/reset-password', [AdminSiakadController::class, 'resetPasswordGuru'])->name('guru.reset_password');
 
             // 4. Mapel
             Route::get('/mapel', [AdminSiakadController::class, 'mapelIndex'])->name('mapel.index');
