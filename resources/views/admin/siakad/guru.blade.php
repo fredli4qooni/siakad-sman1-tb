@@ -127,29 +127,33 @@
                                     {{ $g->pengampu_count }} Kelas/Mapel
                                 </td>
                                 <td class="py-3 px-3 text-right">
+                                    @php
+                                        $editGuruData = [
+                                            'id' => $g->id,
+                                            'nama_lengkap' => $g->nama_lengkap,
+                                            'gelar' => $g->gelar ?? '',
+                                            'nip' => $g->nip ?? '',
+                                            'email' => $g->user->email ?? '',
+                                            'no_hp' => $g->no_hp ?? '',
+                                            'action' => route('admin.siakad.guru.update', $g->id),
+                                        ];
+                                        $resetGuruData = [
+                                            'nama' => $g->nama_lengkap . ($g->gelar ? ', ' . $g->gelar : ''),
+                                            'email' => $g->user->email ?? '-',
+                                            'action' => route('admin.siakad.guru.reset_password', $g->id),
+                                        ];
+                                    @endphp
                                     <div class="inline-flex items-center justify-end gap-1.5">
                                         <button
                                             type="button"
-                                            onclick='openEditGuruModal(@json([
-                                                "id" => $g->id,
-                                                "nama_lengkap" => $g->nama_lengkap,
-                                                "gelar" => $g->gelar ?? "",
-                                                "nip" => $g->nip ?? "",
-                                                "email" => $g->user->email ?? "",
-                                                "no_hp" => $g->no_hp ?? "",
-                                                "action" => route("admin.siakad.guru.update", $g->id),
-                                            ]))'
+                                            onclick='openEditGuruModal(@json($editGuruData))'
                                             class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white border border-[#C9CDC3] text-[#1C2620] hover:bg-[#E1E4DE]/50 transition-colors cursor-pointer"
                                         >
                                             Edit
                                         </button>
                                         <button
                                             type="button"
-                                            onclick='openResetPasswordGuruModal(@json([
-                                                "nama" => $g->nama_lengkap . ($g->gelar ? ", " . $g->gelar : ""),
-                                                "email" => $g->user->email ?? "-",
-                                                "action" => route("admin.siakad.guru.reset_password", $g->id),
-                                            ]))'
+                                            onclick='openResetPasswordGuruModal(@json($resetGuruData))'
                                             class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#E7F4EA] border border-[#039834]/30 text-[#0E6026] hover:bg-[#D5ECDA] transition-colors cursor-pointer"
                                         >
                                             Reset Sandi

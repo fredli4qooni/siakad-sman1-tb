@@ -350,6 +350,12 @@ class SiakadFlowTest extends TestCase
 
     public function test_admin_can_crud_guru_and_reset_password(): void
     {
+        // 0. Pastikan halaman daftar guru dapat dirender tanpa error Blade
+        $indexResponse = $this->actingAs($this->admin)->get(route('admin.siakad.guru.index'));
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertSee('Drs. Ahmad Fauzi');
+        $indexResponse->assertSee('Reset Sandi');
+
         // 1. Create Guru baru dengan password kustom
         $createResponse = $this->actingAs($this->admin)->post(route('admin.siakad.guru.simpan'), [
             'nama_lengkap' => 'Dewi Sartika',
